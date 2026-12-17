@@ -1,0 +1,47 @@
+
+gitlabUrl: "${gitlab_url}"
+
+concurrent: ${runner_concurrent}
+
+checkInterval: 5
+
+rbac:
+  create: true
+  clusterWideAccess: false
+
+serviceAccount:
+  create: true
+  name: gitlab-runner-manager
+
+runners:
+  secret: gitlab-runner-secret
+  runUntagged: false
+
+  config: |
+    [[runners]]
+      name = "AWS-Backup-Runner"
+      executor = "kubernetes"
+
+      [runners.kubernetes]
+        namespace = "${runner_job_namespace}"
+        image = "ubuntu:22.04"
+        privileged = true
+        poll_timeout = 600
+        service_account = "gitlab-runner"
+
+        cpu_request = "100m"
+        memory_request = "256Mi"
+
+        cpu_limit = "1000m"
+        memory_limit = "1024Mi"
+
+        service_cpu_request = "100m"
+        service_memory_request = "256Mi"
+
+        helper_cpu_request = "100m"
+        helper_memory_request = "128Mi"
+
+        [runners.kubernetes.pod_labels]
+          "runner-environment" = "aws-backup"
+
+certsSecretName: gitlab-ca
